@@ -59,7 +59,7 @@
     z-index:0;
   }
   @media (max-width:720px){
-    body::after{ left:28px; }
+    body::after{ left:14px; }
   }
 
   a{ color:inherit; text-decoration:none; }
@@ -400,6 +400,7 @@
     background:rgba(255,255,255,.4);
     padding:26px;
     position:relative;
+    overflow:hidden;
   }
   .card-label{
     font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
@@ -417,7 +418,10 @@
     width:20px; height:20px; flex-shrink:0; color:var(--deep-rose);
   }
   .contact-icon svg{ width:100%; height:100%; }
-  .contact-val{ font-weight:600; color:var(--ink); text-align:left; transition:color .3s ease; }
+  .contact-val{
+    font-weight:600; color:var(--ink); text-align:left; transition:color .3s ease;
+    flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word;
+  }
   .contact-row:hover .contact-val{ color:var(--deep-rose); }
 
   .intro-text{ font-size:1.05rem; line-height:1.75; color:var(--charcoal); max-width:64ch; }
@@ -644,9 +648,22 @@
   }
 
   :focus-visible{ outline:2px solid var(--deep-rose); outline-offset:3px; }
+
+  /* ================= PINK CURSOR ================= */
+  /* normal arrow-shaped cursor, just tinted pink to match the theme */
+  html, body{
+    cursor: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2 L4 20 L8.5 16.2 L11.2 22 L14 20.7 L11.3 15 L17 14.7 Z' fill='%23e2b4bd' stroke='%23a15d69' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
+  }
+  a, button, .btn, .nav-toggle, .exp-cell, .exp-nav-btn, .exp-dot,
+  .exp-doc-btn, .exp-modal-close, .lightbox-close, [role="button"],
+  input, select, textarea, label, summary, .clickable{
+    cursor: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2 L4 20 L8.5 16.2 L11.2 22 L14 20.7 L11.3 15 L17 14.7 Z' fill='%23a15d69' stroke='%23fff5f5' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, pointer;
+  }
+
 </style>
 </head>
 <body>
+
 
   <div id="loader" aria-hidden="true">
     <div class="loader-mark">AZP</div>
@@ -971,14 +988,15 @@
       });
     }
 
-    // ---- experience carousel data (placeholder images — swap with real photos later) ----
+    // ---- experience carousel data — real photos only (certificates + personal photos) ----
     const EXP_DIR = "assets/experience/";
-    // pool of available photos to fill out each experience's documentation gallery
+    const ROOT_DIR = "assets/";
+    // pool of available REAL photos to fill out each experience's documentation gallery
+    // (no generic/unrelated stock photos — only certificates and Aulia's own photos)
     const pool = [
       "cert-01-pasar-modal.jpg","cert-02-pom-sponsorship.jpg","cert-03-seminar-perempuan-berdaya.jpg",
       "cert-04-sac-peserta.jpg","cert-05-seminar-syariah.png","cert-06-facts-perkap.jpg",
-      "exp-a1.jpg","exp-a2.jpg","exp-a3.jpg","exp-a4.jpg","exp-a5.jpg","exp-a6.jpg",
-      "exp-a7.jpg","exp-a8.jpg","exp-a9.jpg","exp-a10.jpg","exp-a11.jpg","exp-a12.jpg"
+      "../aulia-hero.jpg","../aulia-about.jpg"
     ];
     function galleryFrom(startIdx, count){
       const out = [];
@@ -993,64 +1011,65 @@
       {
         name: "Bendahara Divisi 3 (Fungsio) — HIMA Akuntansi UNSIKA",
         desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar.",
-        cover: EXP_DIR + "exp-a1.jpg",
+        cover: EXP_DIR + "cert-01-pasar-modal.jpg",
         gallery: galleryFrom(0, 5)
       },
       {
         name: "Karang Taruna — Karangsatria RW 022",
         desc: "2022 – Sekarang. Aktif berpartisipasi dalam perencanaan dan pelaksanaan program sosial serta kegiatan kemasyarakatan di lingkungan sekitar, termasuk mengelola kegiatan kepemudaan seperti bakti sosial, pelatihan keterampilan, dan perlombaan antarwarga. Turut membantu koordinasi antara pengurus dan warga untuk meningkatkan partisipasi pemuda dalam kegiatan desa, menjalin kerja sama dengan pihak eksternal seperti sponsor dan organisasi masyarakat untuk mendukung pendanaan kegiatan, serta berperan dalam mendokumentasikan dan mempublikasikan kegiatan melalui media sosial organisasi.",
-        cover: EXP_DIR + "exp-a2.jpg",
-        gallery: galleryFrom(3, 5)
+        cover: EXP_DIR + "cert-02-pom-sponsorship.jpg",
+        gallery: galleryFrom(1, 5)
       },
       {
         name: "Panitia UNSIKA Student Sports Week — Divisi Sponsorship",
         desc: "2024 · Universitas Singaperbangsa Karawang. Menyusun proposal sponsorship dan mengirimkannya ke berbagai perusahaan untuk mendukung pendanaan acara, melakukan negosiasi dan menjalin komunikasi dengan pihak sponsor agar seluruh kebutuhan acara terpenuhi, serta mendokumentasikan dana sponsorship yang diterima dan membantu menyusun laporan pertanggungjawaban keuangan untuk bendahara umum.",
         cover: EXP_DIR + "cert-02-pom-sponsorship.jpg",
-        gallery: galleryFrom(6, 5)
+        gallery: galleryFrom(2, 5)
       },
       {
         name: "Panitia Seminar Nasional Pemberdayaan Perempuan — Divisi Acara",
         desc: "2024 · Universitas Singaperbangsa Karawang. Bertanggung jawab menyiapkan rundown dan aspek teknis seminar nasional yang diikuti lebih dari 200 peserta, berkoordinasi dengan moderator, MC, dan pembicara agar acara berjalan lancar, serta mengelola simulasi teknis dan pengaturan waktu untuk meminimalkan keterlambatan selama acara berlangsung. Turut bertugas sebagai MC resmi pada Seminar Pemberdayaan Perempuan Nasional yang diselenggarakan oleh BEM UNSIKA.",
         cover: EXP_DIR + "cert-03-seminar-perempuan-berdaya.jpg",
-        gallery: galleryFrom(9, 5)
+        gallery: galleryFrom(3, 5)
       },
       {
         name: "Panitia Accounting Celebration — Divisi Logistik",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab atas pengadaan dan pendistribusian perlengkapan yang dibutuhkan selama acara berlangsung, menyusun daftar kebutuhan logistik secara menyeluruh dan memastikan seluruh perlengkapan tersedia tepat waktu, serta bekerja sama dengan divisi acara untuk menjaga kelancaran teknis di lapangan.",
-        cover: EXP_DIR + "exp-a5.jpg",
-        gallery: galleryFrom(12, 5)
+        cover: EXP_DIR + "cert-04-sac-peserta.jpg",
+        gallery: galleryFrom(4, 5)
       },
       {
         name: "Panitia FUSION Freshman Meet Up & Orientasi Jurusan — Divisi Acara",
         desc: "2025 · HIMA Akuntansi UNSIKA. Menyusun rundown dan detail teknis acara FUSION sebagai sarana memperkenalkan jurusan kepada mahasiswa baru, berkoordinasi dengan MC, pembicara, dan panitia lainnya agar acara berjalan sesuai jadwal, serta turut membantu memandu jalannya acara pada hari pelaksanaan sehingga seluruh sesi dapat berlangsung dengan lancar.",
-        cover: EXP_DIR + "exp-a7.jpg",
-        gallery: galleryFrom(15, 5)
+        cover: EXP_DIR + "cert-05-seminar-syariah.png",
+        gallery: galleryFrom(5, 5)
       },
       {
         name: "Panitia Anniversary HIMA-AKSI — Divisi Humas",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab menyebarluaskan informasi seputar kegiatan Anniversary kepada pihak internal maupun eksternal organisasi, mengelola komunikasi dan koordinasi dengan peserta, panitia, serta pihak terkait melalui media sosial dan platform komunikasi lainnya. Berperan sebagai penghubung antara panitia inti dan peserta agar arus informasi tetap lancar sepanjang rangkaian kegiatan, sekaligus bertugas sebagai MC pada pembukaan dan penutupan perayaan Anniversary HIMA-AKSI.",
-        cover: EXP_DIR + "exp-a8.jpg",
-        gallery: galleryFrom(1, 5)
+        cover: EXP_DIR + "cert-06-facts-perkap.jpg",
+        gallery: galleryFrom(6, 5)
       },
       {
         name: "Koordinator Divisi Sekretariat — Musyawarah Mahasiswa XV",
         desc: "2025 · HIMA Akuntansi UNSIKA. Mengoordinasikan seluruh kegiatan administratif dan kesekretariatan selama pelaksanaan Musyawarah Mahasiswa XV, bertanggung jawab atas ketersediaan dokumen-dokumen penting seperti berkas, daftar hadir, siaran informasi, hingga caption untuk setiap unggahan atau pemberitahuan. Turut mengawasi dan membagi tugas kepada anggota divisi sekretariat agar seluruh kegiatan berjalan tertib dan efektif.",
-        cover: EXP_DIR + "exp-a9.jpg",
-        gallery: galleryFrom(4, 5)
+        cover: EXP_DIR + "cert-01-pasar-modal.jpg",
+        gallery: galleryFrom(7, 5)
       },
       {
         name: "Panitia Seminar Syariah — Acting Treasurer",
         desc: "2025 · Galeri Investasi Bursa Efek Indonesia UNSIKA. Bertanggung jawab mengelola dan mencatat keuangan Seminar Syariah \"Yuk Hijrah Finansial: Kenal dan Mulai Investasi Syariah\" secara transparan dan akuntabel, menyusun rancangan anggaran biaya (RAB) serta mengawasi arus pemasukan dan pengeluaran acara. Menyiapkan laporan keuangan akhir yang sistematis dan tepat waktu, serta berkoordinasi dengan ketua pelaksana dan divisi terkait untuk memastikan kelancaran pendanaan acara.",
         cover: EXP_DIR + "cert-05-seminar-syariah.png",
-        gallery: galleryFrom(7, 5)
+        gallery: galleryFrom(0, 5)
       },
       {
         name: "Magang Departemen Keuangan (Divisi Akuntansi) — Perumda Tirta Bhagasasi Bekasi",
         desc: "2026. Menjalani praktik kerja lapangan di Divisi Akuntansi dengan tugas utama meliputi entri data keuangan, pengarsipan dan pemindaian dokumen perusahaan, serta pengantaran dokumen antar-departemen. Pengalaman ini memperkuat pemahaman praktis mengenai alur kerja akuntansi sehari-hari di lingkungan perusahaan daerah, mulai dari pengelolaan dokumen hingga koordinasi lintas departemen.",
-        cover: EXP_DIR + "exp-a11.jpg",
-        gallery: galleryFrom(10, 5)
+        cover: ROOT_DIR + "aulia-about.jpg",
+        gallery: galleryFrom(2, 5)
       }
     ];
+
 
     let expIndex = 0;
 
