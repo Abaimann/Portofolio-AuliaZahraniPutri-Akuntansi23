@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aulia Zahrani Putri — Accounting Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff5f5;
+    --blush:#f7d6d0;
+    --rose:#e2b4bd;
+    --charcoal:#4a4a4a;
+    --ink:#2e2726;
+    --deep-rose:#a15d69;
+    --line: rgba(74,74,74,.14);
+    --ledger-margin: rgba(161,93,105,.38);
+    --display: 'Fraunces', serif;
+    --body: 'Manrope', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html, body{ height:100%; }
+
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--body);
+    overflow:hidden; /* app controls scrolling per-page */
+    position:relative;
+  }
+
+  /* ---------- ledger paper texture (fixed, behind everything) ---------- */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 40px,
+      var(--line) 41px
+    );
+    opacity:.55;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    top:0; bottom:0;
+    left:64px;
+    width:1px;
+    background:var(--ledger-margin);
+    z-index:0;
+  }
+  @media (max-width:720px){
+    body::after{ left:28px; }
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+
+  /* ================= LOADER ================= */
+  #loader{
+    position:fixed; inset:0; z-index:999;
+    background:var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    transition: transform .9s cubic-bezier(.76,0,.24,1), opacity .7s ease .1s;
+  }
+  #loader.done{
+    transform:translateY(-100%);
+    opacity:.98;
+  }
+  .loader-mark{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(3rem, 10vw, 6rem);
+    letter-spacing:.02em;
+    color:var(--ink);
+    clip-path: inset(0 100% 0 0);
+    animation: reveal-mark 1s cubic-bezier(.65,0,.35,1) .15s forwards;
+  }
+  @keyframes reveal-mark{ to{ clip-path: inset(0 0 0 0); } }
+  .loader-rule{
+    margin-top:14px;
+    width:min(220px, 60vw);
+    height:2px;
+    background:var(--deep-rose);
+    transform:scaleX(0);
+    transform-origin:left;
+    animation: rule-draw .6s ease .95s forwards;
+  }
+  @keyframes rule-draw{ to{ transform:scaleX(1); } }
+  .loader-caption{
+    margin-top:18px;
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--charcoal);
+    opacity:0;
+    animation: caption-fade .5s ease 1.25s forwards;
+  }
+  @keyframes caption-fade{ to{ opacity:.65; } }
+
+  /* ================= NAV ================= */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 26px 64px;
+    background: linear-gradient(to bottom, rgba(255,245,245,.92), rgba(255,245,245,0));
+    backdrop-filter: blur(6px);
+  }
+  .brand{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:1.15rem;
+    letter-spacing:.03em;
+    cursor:pointer;
+  }
+  nav ul{ display:flex; gap:38px; }
+  nav a{
+    position:relative;
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--charcoal);
+    padding-bottom:4px;
+  }
+  nav a::after{
+    content:"";
+    position:absolute; left:0; bottom:0;
+    height:1px; width:100%;
+    background:var(--deep-rose);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .35s cubic-bezier(.65,0,.35,1);
+  }
+  nav a:hover::after,
+  nav a.active::after{ transform:scaleX(1); }
+  nav a.active{ color:var(--ink); }
+
+  @media (max-width:640px){
+    header{ padding:20px 28px; }
+    nav ul{ gap:20px; }
+  }
+
+  /* ================= APP / SLIDE TRACK ================= */
+  #app{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    overflow:hidden;
+  }
+  .track{
+    display:flex;
+    height:100%;
+    width:300%;
+    transform:translateX(0);
+    transition: transform .85s cubic-bezier(.76,0,.24,1);
+    will-change:transform;
+  }
+  .track.no-anim{ transition:none; }
+
+  .page{
+    width:100vw;
+    height:100%;
+    flex:0 0 100vw;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .page-pad{
+    max-width:1240px;
+    margin:0 auto;
+    padding:150px 64px 100px;
+    min-height:100%;
+  }
+  @media (max-width:640px){
+    .page-pad{ padding:130px 28px 70px; }
+  }
+
+  /* ---------- generic reveal-on-enter utility ---------- */
+  .reveal > *{ opacity:0; transform:translateY(18px); }
+  .revealed .reveal > *{ animation: rise .75s cubic-bezier(.22,1,.36,1) forwards; }
+  .reveal > *:nth-child(1){ animation-delay:.05s; }
+  .reveal > *:nth-child(2){ animation-delay:.18s; }
+  .reveal > *:nth-child(3){ animation-delay:.31s; }
+  .reveal > *:nth-child(4){ animation-delay:.44s; }
+  .reveal > *:nth-child(5){ animation-delay:.57s; }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+
+  /* ---------- page-arrival entrance choreography (About / Experience) ----------
+     Slower and more deliberate than the generic .reveal above, and replayed every
+     time the person arrives at the page (not just the first time ever). */
+  .enter-heading > *{ opacity:0; transform:translateY(24px); }
+  .revealed .enter-heading > *{ animation: page-rise .95s cubic-bezier(.22,1,.36,1) forwards; }
+  .enter-heading > *:nth-child(1){ animation-delay:.1s; }
+  .enter-heading > *:nth-child(2){ animation-delay:.34s; }
+
+  .about-col-left > *,
+  .about-col-right > *{ opacity:0; transform:translateY(28px); }
+  .revealed .about-col-left > *,
+  .revealed .about-col-right > *{ animation: page-rise 1s cubic-bezier(.22,1,.36,1) forwards; }
+  .about-col-left > *:nth-child(1){ animation-delay:.58s; }
+  .about-col-left > *:nth-child(2){ animation-delay:.82s; }
+  .about-col-right > *:nth-child(1){ animation-delay:.7s; }
+  .about-col-right > *:nth-child(2){ animation-delay:.94s; }
+  .about-col-right > *:nth-child(3){ animation-delay:1.18s; }
+
+  .exp-enter > *{ opacity:0; transform:translateY(28px); }
+  .revealed .exp-enter > *{ animation: page-rise 1s cubic-bezier(.22,1,.36,1) forwards; }
+  .exp-enter > *:nth-child(1){ animation-delay:.5s; }
+  .exp-enter > *:nth-child(2){ animation-delay:.9s; }
+  .exp-enter > *:nth-child(3){ animation-delay:1.08s; }
+  .exp-enter > *:nth-child(4){ animation-delay:1.26s; }
+  .exp-enter > *:nth-child(5){ animation-delay:1.44s; }
+  .exp-enter > .exp-stage-row{ transform:translateY(28px) scale(.94); }
+  .revealed .exp-enter > .exp-stage-row{ animation: page-rise-scale 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+
+  @keyframes page-rise{ to{ opacity:1; transform:translateY(0); } }
+  @keyframes page-rise-scale{ to{ opacity:1; transform:translateY(0) scale(1); } }
+
+  /* ================= HERO (HOME) ================= */
+  .hero{
+    display:grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap:60px;
+    align-items:center;
+  }
+  @media (max-width:900px){ .hero{ grid-template-columns:1fr; } }
+
+  .hero-copy > *{ opacity:0; transform:translateY(22px); }
+  body.loaded .hero-copy > *{ animation: rise .8s cubic-bezier(.22,1,.36,1) forwards; }
+  body.loaded .hero-copy > *:nth-child(1){ animation-delay:.15s; }
+  body.loaded .hero-copy > *:nth-child(2){ animation-delay:.28s; }
+  body.loaded .hero-copy > *:nth-child(3){ animation-delay:.42s; }
+  body.loaded .hero-copy > *:nth-child(4){ animation-delay:.56s; }
+  body.loaded .hero-copy > *:nth-child(5){ animation-delay:.7s; }
+  body.loaded .hero-photo{ animation: rise-photo 1s cubic-bezier(.22,1,.36,1) .5s forwards; }
+  .hero-photo{ opacity:0; transform:translateY(28px) scale(.97); }
+  @keyframes rise-photo{ to{ opacity:1; transform:translateY(0) scale(1); } }
+
+  .eyebrow{
+    display:flex; align-items:center; gap:12px;
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--deep-rose);
+  }
+  .eyebrow::before{ content:""; display:inline-block; width:26px; height:3px; background:var(--deep-rose); }
+
+  h1{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(2.6rem, 6vw, 4.4rem);
+    line-height:1.04;
+    margin:20px 0 20px;
+    color:var(--ink);
+  }
+  h1 em{ font-style:italic; font-weight:500; color:var(--deep-rose); }
+
+  h2.section-title{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(2.1rem, 4.4vw, 3.1rem);
+    line-height:1.08;
+    margin:16px 0 22px;
+    color:var(--ink);
+  }
+  h2.section-title em{ font-style:italic; color:var(--deep-rose); }
+
+  .tagline{ font-size:1.08rem; line-height:1.7; color:var(--charcoal); max-width:46ch; margin-bottom:34px; }
+
+  .cta-row{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:46px; }
+
+  .btn{
+    position:relative; overflow:hidden;
+    font-family:var(--mono); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:15px 28px; border-radius:2px; display:inline-flex; align-items:center; gap:8px;
+    transition: color .35s ease, box-shadow .35s ease, transform .35s ease;
+    cursor:pointer; border:none; background:none;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn-primary{ background:var(--ink); color:var(--cream); }
+  .btn-primary::before{
+    content:""; position:absolute; inset:0; background:var(--deep-rose);
+    transform:translateX(-101%); transition:transform .45s cubic-bezier(.65,0,.35,1); z-index:0;
+  }
+  .btn-primary span{ position:relative; z-index:1; }
+  .btn-primary:hover::before{ transform:translateX(0); }
+  .btn-ghost{ border:1px solid var(--charcoal); color:var(--ink); background:transparent; }
+  .btn-ghost:hover{ border-color:var(--deep-rose); color:var(--deep-rose); box-shadow: inset 0 0 0 1px var(--deep-rose); }
+
+  /* ---------- ledger stat strip ---------- */
+  .ledger{
+    display:grid; grid-template-columns:repeat(4,auto); gap:0; width:fit-content;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  @media (max-width:560px){ .ledger{ grid-template-columns:repeat(2,1fr); width:100%; } }
+  .ledger-item{ padding:16px 26px 16px 0; margin-right:26px; border-right:1px solid var(--line); transition:transform .3s ease; }
+  .ledger-item:last-child{ border-right:none; margin-right:0; padding-right:0; }
+  .ledger-item:hover{ transform:translateY(-3px); }
+  .ledger-num{ font-family:var(--mono); font-size:1.5rem; font-weight:500; color:var(--ink); transition:color .3s ease; }
+  .ledger-item:hover .ledger-num{ color:var(--deep-rose); }
+  .ledger-label{ margin-top:4px; font-size:.72rem; letter-spacing:.04em; color:var(--charcoal); opacity:.8; }
+
+  /* ================= PHOTO (shared style) ================= */
+  .hero-photo{ position:relative; justify-self:center; width:min(360px, 80vw); }
+  .photo-blob{
+    position:absolute; inset:-30px -10px auto auto; width:120%; height:120%;
+    background: radial-gradient(circle at 60% 40%, var(--blush) 0%, transparent 68%);
+    filter: blur(6px); z-index:0;
+  }
+  .photo-frame{
+    position:relative; z-index:1; border-radius: 18px 90px 18px 18px; overflow:hidden;
+    box-shadow: 0 30px 60px -20px rgba(46,39,38,.35);
+    transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease;
+    background:var(--rose);
+  }
+  .photo-frame:hover{ transform: rotate(-2deg) scale(1.02); box-shadow: 0 40px 70px -18px rgba(46,39,38,.4); }
+  .photo-frame img{ display:block; width:100%; aspect-ratio: 4/5; object-fit:cover; object-position: top center; }
+  .photo-frame::after{
+    content:""; position:absolute; top:0; right:0; width:34px; height:34px;
+    background: linear-gradient(135deg, var(--cream) 50%, transparent 50%);
+    box-shadow: -2px 2px 6px rgba(46,39,38,.25); z-index:2;
+  }
+  .photo-tag{
+    position:absolute; left:-18px; bottom:26px; z-index:2;
+    background:var(--cream); border:1px solid var(--line); padding:10px 16px; border-radius:2px;
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.04em; color:var(--ink);
+    box-shadow:0 14px 26px -14px rgba(46,39,38,.35); transform:rotate(-4deg); transition:transform .35s ease;
+  }
+  .photo-tag:hover{ transform:rotate(0deg) translateY(-2px); }
+  .photo-tag b{ color:var(--deep-rose); }
+  @media (max-width:900px){ .hero-photo{ margin-top:10px; } }
+  @media (max-width:420px){ .photo-tag{ left:0; bottom:-14px; font-size:.62rem; padding:8px 12px; } }
+
+  /* ================= ABOUT PAGE ================= */
+  .about-grid{
+    display:flex;
+    align-items:flex-start;
+    gap:64px;
+  }
+  .about-col-left{
+    width:300px;
+    flex:0 0 300px;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+  .about-col-right{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+  .area-intro{ margin-bottom:0; }
+
+  @media (max-width:860px){
+    .about-grid{
+      flex-direction:column;
+      gap:32px;
+    }
+    .about-col-left, .about-col-right{
+      display:contents;
+    }
+    .area-photo{ order:1; }
+    .area-intro{ order:2; }
+    .area-edu{ order:3; }
+    .area-skill{ order:4; }
+    .area-contact{ order:5; width:100%; }
+  }
+
+  .about-photo{
+    position:relative; border-radius:90px 18px 18px 18px; overflow:hidden;
+    box-shadow: 0 24px 50px -20px rgba(46,39,38,.32);
+    background:var(--rose);
+    transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease;
+  }
+  .about-photo:hover{ transform: rotate(2deg) scale(1.02); }
+  .about-photo img{ display:block; width:100%; aspect-ratio: 4/5; object-fit:cover; }
+  .about-photo::after{
+    content:""; position:absolute; top:0; left:0; width:30px; height:30px;
+    background: linear-gradient(-45deg, var(--cream) 50%, transparent 50%);
+    box-shadow: 2px 2px 6px rgba(46,39,38,.2);
+  }
+
+  .card{
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.4);
+    padding:26px;
+    position:relative;
+  }
+  .card-label{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--deep-rose); margin-bottom:16px; display:block;
+  }
+
+  .contact-row{
+    display:flex; align-items:center; justify-content:flex-start; gap:14px;
+    padding:12px 0; border-bottom:1px solid var(--line); transition:transform .3s ease;
+  }
+  .contact-row:last-child{ border-bottom:none; }
+  .contact-row:hover{ transform:translateX(4px); }
+  .contact-icon{
+    display:flex; align-items:center; justify-content:center;
+    width:20px; height:20px; flex-shrink:0; color:var(--deep-rose);
+  }
+  .contact-icon svg{ width:100%; height:100%; }
+  .contact-val{ font-weight:600; color:var(--ink); text-align:left; transition:color .3s ease; }
+  .contact-row:hover .contact-val{ color:var(--deep-rose); }
+
+  .intro-text{ font-size:1.05rem; line-height:1.75; color:var(--charcoal); max-width:64ch; }
+
+  .edu-card{ display:flex; justify-content:space-between; gap:24px; align-items:flex-end; flex-wrap:wrap; }
+  .edu-school{ font-family:var(--display); font-size:1.35rem; font-weight:500; color:var(--ink); }
+  .edu-program{ font-style:italic; color:var(--charcoal); margin-top:4px; }
+  .edu-years{ font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; color:var(--charcoal); opacity:.75; margin-top:8px; }
+  .gpa-badge{ text-align:center; border-left:1px solid var(--line); padding-left:24px; }
+  .gpa-num{ font-family:var(--mono); font-size:2.1rem; font-weight:500; color:var(--deep-rose); line-height:1; }
+  .gpa-label{ font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--charcoal); margin-top:6px; }
+
+  .skill-group{ margin-bottom:30px; }
+  .skill-group:last-child{ margin-bottom:0; }
+  .skill-group h3{
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--charcoal); opacity:.8; margin-bottom:14px;
+  }
+  .pill-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .pill{
+    border:1px solid var(--deep-rose); background:var(--deep-rose); padding:8px 16px; border-radius:999px;
+    font-size:.82rem; color:var(--cream); transition: all .3s ease; cursor:default;
+  }
+  .pill:hover{ background:var(--cream); border-color:var(--deep-rose); color:var(--deep-rose); transform:translateY(-2px); }
+
+  .check-list{ display:flex; flex-direction:column; gap:10px; }
+  .check-list li{ display:flex; align-items:flex-start; gap:10px; color:var(--charcoal); font-size:.95rem; line-height:1.5; }
+  .check-list li::before{ content:"✓"; font-family:var(--mono); color:var(--deep-rose); font-weight:600; flex-shrink:0; }
+
+  /* ================= EXPERIENCE CAROUSEL ================= */
+  /* Simple approach: every card is a permanent DOM element. Moving to the next/prev
+     experience just recalculates each card's "distance from center" and updates its
+     transform/opacity — the browser's own CSS transition animates the move, so
+     everything glides together in one motion. No cloning, no ghosts. */
+  .exp-carousel{ display:flex; flex-direction:column; align-items:center; margin-top:12px; }
+
+  .exp-stage-row{ display:flex; align-items:center; justify-content:center; gap:16px; width:100%; }
+
+  .exp-nav-btn{
+    flex-shrink:0;
+    width:46px; height:46px; border-radius:50%;
+    border:1px solid var(--deep-rose);
+    background:var(--cream); color:var(--deep-rose);
+    font-size:1.5rem; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 28px -16px rgba(46,39,38,.35);
+    transition: all .3s ease;
+  }
+  .exp-nav-btn:hover{ background:var(--deep-rose); color:#fff; transform:translateY(-1px); }
+  .exp-nav-btn:active{ transform:translateY(0) scale(.94); }
+
+  .exp-swipe-hint{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-top:18px;
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--deep-rose); opacity:.85;
+  }
+  .exp-swipe-hint svg{ width:15px; height:15px; animation: exp-hint-slide 1.8s ease-in-out infinite; }
+  @keyframes exp-hint-slide{
+    0%,100%{ transform:translateX(0); }
+    50%{ transform:translateX(4px); }
+  }
+
+  .exp-stage-wrap{
+    position:relative;
+    width:100%;
+    max-width:640px;
+    height:320px;
+    touch-action:pan-y;
+  }
+
+  .exp-cell{
+    position:absolute;
+    top:50%; left:50%;
+    width:min(440px, 46vw);
+    aspect-ratio:3/2;
+    border:none;
+    padding:0;
+    margin:0;
+    border-radius:4px;
+    overflow:hidden;
+    cursor:pointer;
+    background:var(--rose);
+    box-shadow:0 28px 56px -20px rgba(46,39,38,.4);
+    transition: transform .8s cubic-bezier(.65,0,.35,1), opacity .8s cubic-bezier(.65,0,.35,1), filter .8s ease;
+    will-change: transform, opacity;
+  }
+  .exp-cell img{ display:block; width:100%; height:100%; object-fit:cover; }
+
+  .exp-cell[data-role="hidden"]{ cursor:default; }
+
+  .exp-cell[data-role="active"]{ filter:none; }
+  .exp-cell[data-role="side"]{ filter:grayscale(.25); }
+  .exp-cell[data-role="side"]:hover{ filter:grayscale(0); }
+  .exp-cell[data-role="hidden"]{ filter:grayscale(.4); }
+
+  .exp-overlay{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(to top, rgba(46,39,38,.72), rgba(46,39,38,.18) 60%, transparent);
+    opacity:0;
+    transition:opacity .35s ease;
+    pointer-events:none;
+  }
+  .exp-cell[data-role="active"]:hover .exp-overlay,
+  .exp-cell[data-role="active"]:focus-visible .exp-overlay{ opacity:1; pointer-events:auto; }
+  .exp-doc-btn{ font-size:.72rem; }
+
+  /* affordance badge: makes it obvious the left/right cards are clickable */
+  .exp-side-arrow{
+    position:absolute; top:50%; width:34px; height:34px; border-radius:50%;
+    transform:translateY(-50%);
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(46,39,38,.6); color:#fff; font-size:1.1rem; line-height:1;
+    pointer-events:none; z-index:2;
+    opacity:0;
+    transition: opacity .3s ease;
+  }
+  .exp-cell[data-role="side"] .exp-side-arrow{ opacity:1; }
+  .exp-cell[data-side="left"] .exp-side-arrow{ right:8px; animation: exp-arrow-nudge-left 1.8s ease-in-out infinite; }
+  .exp-cell[data-side="right"] .exp-side-arrow{ left:8px; animation: exp-arrow-nudge-right 1.8s ease-in-out infinite; }
+  .exp-cell[data-role="side"]:hover .exp-side-arrow{ background:rgba(46,39,38,.85); }
+  @keyframes exp-arrow-nudge-left{
+    0%,100%{ transform:translateY(-50%) translateX(0); }
+    50%{ transform:translateY(-50%) translateX(-4px); }
+  }
+  @keyframes exp-arrow-nudge-right{
+    0%,100%{ transform:translateY(-50%) translateX(0); }
+    50%{ transform:translateY(-50%) translateX(4px); }
+  }
+
+  .exp-name{
+    font-family:var(--display); font-weight:500; font-size:1.5rem; margin-top:30px; text-align:center; color:var(--ink);
+  }
+  .exp-desc{
+    font-size:.98rem; line-height:1.75; color:var(--charcoal); max-width:64ch; text-align:center; margin-top:12px;
+  }
+
+  /* ---- text swap animation: name/desc fade + rise in whenever the active
+     experience changes, so the copy doesn't just snap in place ---- */
+  .exp-name, .exp-desc{ will-change: opacity, transform; }
+  .exp-name.exp-text-swap{ animation: exp-text-in .5s cubic-bezier(.22,.68,.36,1) both; }
+  .exp-desc.exp-text-swap{ animation: exp-text-in .55s cubic-bezier(.22,.68,.36,1) both .06s; }
+  @keyframes exp-text-in{
+    0%{ opacity:0; transform:translateY(14px); filter:blur(3px); }
+    60%{ filter:blur(0); }
+    100%{ opacity:1; transform:translateY(0); filter:blur(0); }
+  }
+
+  .exp-dots{ display:flex; gap:9px; margin-top:26px; }
+  .exp-dot{
+    width:8px; height:8px; border-radius:50%; border:1px solid var(--deep-rose); background:transparent;
+    padding:0; cursor:pointer; transition: all .3s ease;
+  }
+  .exp-dot.active{ background:var(--deep-rose); width:22px; border-radius:5px; }
+
+  @media (max-width:760px){
+    .exp-stage-wrap{ height:210px; }
+    .exp-cell{ width:78vw; }
+    .exp-nav-btn{ width:36px; height:36px; font-size:1.15rem; }
+  }
+
+  /* ================= EXPERIENCE DOCUMENTATION MODAL ================= */
+  .exp-modal{
+    position:fixed; inset:0; z-index:200;
+    background:var(--cream);
+    opacity:0; visibility:hidden;
+    transform:translateY(28px);
+    transition: opacity .45s cubic-bezier(.65,0,.35,1), transform .45s cubic-bezier(.65,0,.35,1), visibility 0s linear .45s;
+  }
+  .exp-modal.open{
+    opacity:1; visibility:visible; transform:translateY(0);
+    transition: opacity .45s cubic-bezier(.65,0,.35,1), transform .45s cubic-bezier(.65,0,.35,1);
+  }
+  .exp-modal-scroll{
+    height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:96px 8vw 110px;
+  }
+  .exp-modal-close{
+    position:fixed; top:26px; right:32px; z-index:2;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:var(--cream);
+    color:var(--ink); font-size:1.6rem; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 28px -16px rgba(46,39,38,.4);
+    transition: all .3s ease;
+  }
+  .exp-modal-close:hover{ background:var(--deep-rose); border-color:var(--deep-rose); color:#fff; }
+  .exp-modal-header{ max-width:760px; margin:0 auto; text-align:center; }
+  .exp-modal-eyebrow{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--deep-rose); margin-bottom:14px;
+  }
+  .exp-modal-title{
+    font-family:var(--display); font-weight:600; font-size:clamp(2rem, 5vw, 3.2rem);
+    color:var(--ink); text-transform:uppercase; letter-spacing:.01em;
+  }
+  .exp-modal-desc{
+    margin:18px auto 0; font-size:1rem; line-height:1.75; color:var(--charcoal); max-width:56ch;
+  }
+  .exp-modal-gallery{
+    max-width:1040px; margin:52px auto 0;
+    display:grid; grid-template-columns:1fr 1fr; gap:22px;
+  }
+  .exp-modal-gallery figure{
+    margin:0; border-radius:6px; overflow:hidden; background:var(--blush);
+    box-shadow:0 24px 48px -28px rgba(46,39,38,.4);
+  }
+  .exp-modal-gallery img{ display:block; width:100%; height:100%; object-fit:cover; aspect-ratio:3/2; }
+  .exp-modal-gallery figure.full{ grid-column:1 / -1; }
+  .exp-modal-gallery figure.full img{ aspect-ratio:16/9; max-height:560px; }
+  @media (max-width:700px){
+    .exp-modal-scroll{ padding:80px 6vw 80px; }
+    .exp-modal-gallery{ grid-template-columns:1fr; gap:16px; margin-top:36px; }
+    .exp-modal-gallery figure.full img{ max-height:340px; }
+    .exp-modal-close{ top:16px; right:16px; width:38px; height:38px; font-size:1.3rem; }
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-delay:0s !important; transition-duration:.001ms !important; }
+    #loader{ display:none !important; }
+    .hero-copy > *, .hero-photo, .reveal > *,
+    .enter-heading > *, .about-col-left > *, .about-col-right > *, .exp-enter > *{ opacity:1 !important; transform:none !important; }
+  }
+
+  :focus-visible{ outline:2px solid var(--deep-rose); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+  <div id="loader" aria-hidden="true">
+    <div class="loader-mark">AZP</div>
+    <div class="loader-rule"></div>
+    <div class="loader-caption">Preparing portfolio…</div>
+  </div>
+
+  <header>
+    <div class="brand" data-target="home">AZP</div>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#home" data-target="home" class="active">Home</a></li>
+        <li><a href="#about" data-target="about">About</a></li>
+        <li><a href="#experience" data-target="experience">Experience</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="app">
+    <div class="track" id="track">
+
+      <!-- ================= HOME ================= -->
+      <section class="page" id="home">
+        <div class="page-pad">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Accounting Student · UNSIKA</p>
+              <h1>Aulia Zahrani<br><em>Putri</em></h1>
+              <p class="tagline">Keeping every ledger clean and every organization on track — from campus committees to community programs in Bekasi.</p>
+              <div class="cta-row">
+                <a class="btn btn-primary" href="#experience" data-target="experience"><span>View Experience</span></a>
+                <a class="btn btn-ghost" href="#about" data-target="about">Get to Know Me</a>
+              </div>
+              <div class="ledger">
+                <div class="ledger-item">
+                  <div class="ledger-num" data-target-num="3.86" data-decimals="2">0.00</div>
+                  <div class="ledger-label">Current GPA</div>
+                </div>
+                <div class="ledger-item">
+                  <div class="ledger-num" data-target-num="6">0</div>
+                  <div class="ledger-label">Semester</div>
+                </div>
+                <div class="ledger-item">
+                  <div class="ledger-num" data-target-num="9">0</div>
+                  <div class="ledger-label">Committees &amp; Orgs</div>
+                </div>
+                <div class="ledger-item">
+                  <div class="ledger-num" data-target-num="2023">0</div>
+                  <div class="ledger-label">Since</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-photo">
+              <div class="photo-blob"></div>
+              <div class="photo-frame">
+                <img src="assets/aulia-hero.jpg" alt="Portrait of Aulia Zahrani Putri">
+              </div>
+              <div class="photo-tag">Treasurer <b>Div. 3</b> · HIMA Akuntansi</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ABOUT ================= -->
+      <section class="page" id="about">
+        <div class="page-pad">
+          <div class="enter-heading">
+            <p class="eyebrow">About</p>
+            <h2 class="section-title">A little about <em>me</em>.</h2>
+          </div>
+
+          <div class="about-grid">
+
+            <div class="about-col-left">
+              <div class="about-photo area-photo">
+                <img src="assets/aulia-about.jpg" alt="Aulia Zahrani Putri smiling">
+              </div>
+
+              <div class="card area-contact">
+                <span class="card-label">Contact</span>
+                <div class="contact-row">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+                  </span>
+                  <span class="contact-val">auliazahranip86@gmail.com</span>
+                </div>
+                <div class="contact-row">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                  </span>
+                  <span class="contact-val">@aulyaazhrnpr</span>
+                </div>
+                <div class="contact-row">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                  </span>
+                  <span class="contact-val">Aulia Zahrani Putri</span>
+                </div>
+                <div class="contact-row">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </span>
+                  <span class="contact-val">Tambun Utara, Bekasi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-col-right">
+              <p class="intro-text area-intro">
+                I'm an Accounting student at Universitas Singaperbangsa Karawang, currently in my 6th semester.
+                I'm comfortable working in teams, detail-oriented, and manage my time well — skills sharpened through
+                years of organizational and committee experience. I learn quickly and enjoy contributing to programs
+                that make a real difference for the people around them.
+              </p>
+
+              <div class="card edu-card area-edu">
+                <div>
+                  <div class="edu-school">Singaperbangsa University Karawang</div>
+                  <div class="edu-program">Accounting</div>
+                  <div class="edu-years">2023 — Present</div>
+                </div>
+                <div class="gpa-badge">
+                  <div class="gpa-num">3.86</div>
+                  <div class="gpa-label">GPA</div>
+                </div>
+              </div>
+
+              <div class="card area-skill">
+                <span class="card-label">Skill</span>
+
+                <div class="skill-group">
+                  <h3>Soft Skills</h3>
+                  <div class="pill-row">
+                    <span class="pill">Time Management</span>
+                    <span class="pill">Teamwork</span>
+                    <span class="pill">Communication</span>
+                    <span class="pill">Problem Solving</span>
+                    <span class="pill">Leadership</span>
+                    <span class="pill">Research</span>
+                    <span class="pill">Event Management</span>
+                    <span class="pill">Creativity &amp; Innovation</span>
+                    <span class="pill">Adaptability</span>
+                    <span class="pill">Attention to Detail</span>
+                  </div>
+                </div>
+
+                <div class="skill-group">
+                  <h3>Accounting Knowledge</h3>
+                  <ul class="check-list">
+                    <li>Financial accounting fundamentals</li>
+                    <li>Preparing simple financial statements</li>
+                    <li>Cost &amp; management accounting basics</li>
+                    <li>Taxation basics (income tax &amp; VAT)</li>
+                    <li>Structured transaction recording</li>
+                    <li>Auditing &amp; documentation basics</li>
+                    <li>Simple financial statement analysis</li>
+                  </ul>
+                </div>
+
+                <div class="skill-group">
+                  <h3>Tools</h3>
+                  <div class="pill-row">
+                    <span class="pill">Microsoft Excel</span>
+                    <span class="pill">Microsoft Word</span>
+                    <span class="pill">PowerPoint</span>
+                    <span class="pill">Google Workspace</span>
+                    <span class="pill">Canva</span>
+                    <span class="pill">Zoom &amp; Google Meet</span>
+                    <span class="pill">SPSS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= EXPERIENCE ================= -->
+      <section class="page" id="experience">
+        <div class="page-pad">
+          <div class="enter-heading">
+            <p class="eyebrow">Experience</p>
+            <h2 class="section-title">A timeline of <em>experience</em>.</h2>
+          </div>
+
+          <div class="exp-carousel exp-enter">
+            <div class="exp-stage-row">
+              <button class="exp-nav-btn exp-nav-prev" id="expPrev" aria-label="Pengalaman sebelumnya">&#8249;</button>
+              <div class="exp-stage-wrap" id="expStageWrap"></div>
+              <button class="exp-nav-btn exp-nav-next" id="expNext" aria-label="Pengalaman berikutnya">&#8250;</button>
+            </div>
+
+            <p class="exp-swipe-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              Geser atau klik untuk menjelajah
+            </p>
+
+            <h3 class="exp-name" id="expName"></h3>
+            <p class="exp-desc" id="expDesc"></p>
+
+            <div class="exp-dots" id="expDots"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ================= EXPERIENCE DOCUMENTATION MODAL ================= -->
+  <div class="exp-modal" id="expModal" aria-hidden="true">
+    <button class="exp-modal-close" id="expModalClose" aria-label="Close">&times;</button>
+    <div class="exp-modal-scroll" id="expModalScroll">
+      <div class="exp-modal-header">
+        <p class="exp-modal-eyebrow">Dokumentasi</p>
+        <h3 class="exp-modal-title" id="expModalTitle"></h3>
+        <p class="exp-modal-desc" id="expModalDesc"></p>
+      </div>
+      <div class="exp-modal-gallery" id="expModalGallery"></div>
+    </div>
+  </div>
+
+  <script>
+    const pages = ['home','about','experience'];
+    const track = document.getElementById('track');
+    const navLinks = document.querySelectorAll('[data-target]');
+    const visited = new Set();
+    let current = 0;
+
+    function indexFromHash(){
+      const h = location.hash.replace('#','');
+      const i = pages.indexOf(h);
+      return i === -1 ? 0 : i;
+    }
+
+    function setActiveNav(index){
+      document.querySelectorAll('nav a').forEach(a=>{
+        a.classList.toggle('active', a.dataset.target === pages[index]);
+      });
+    }
+
+    function markVisited(index){
+      const el = document.getElementById(pages[index]);
+      if(!visited.has(index)){
+        visited.add(index);
+        if(el) el.classList.add('revealed');
+        if(pages[index] === 'home') runCounters();
+      } else if(pages[index] === 'about' || pages[index] === 'experience'){
+        // replay the entrance animation every time we arrive at these pages
+        if(el){
+          el.classList.remove('revealed');
+          void el.offsetWidth; // force reflow so the CSS animation restarts
+          el.classList.add('revealed');
+        }
+      }
+    }
+
+    function goTo(index, push){
+      current = index;
+      track.style.transform = `translateX(-${index * (100/3)}%)`;
+      setActiveNav(index);
+      const el = document.getElementById(pages[index]);
+      if(el) el.scrollTop = 0;
+      markVisited(index);
+      if(push !== false){
+        history.pushState({index}, '', '#' + pages[index]);
+      }
+    }
+
+    navLinks.forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const target = a.dataset.target;
+        const idx = pages.indexOf(target);
+        if(idx !== -1){ goTo(idx, true); }
+      });
+    });
+
+    window.addEventListener('popstate', ()=>{
+      goTo(indexFromHash(), false);
+    });
+
+    // initial position, no animation
+    track.classList.add('no-anim');
+    const startIndex = indexFromHash();
+    goTo(startIndex, false);
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{ track.classList.remove('no-anim'); });
+    });
+
+    // ---- loader sequence ----
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('loader');
+      setTimeout(() => {
+        loader.classList.add('done');
+        document.body.classList.add('loaded');
+        markVisited(current);
+        setTimeout(() => { loader.style.display = 'none'; }, 950);
+      }, 1500);
+    });
+    if (document.readyState === 'complete') {
+      window.dispatchEvent(new Event('load'));
+    }
+
+    // ---- ledger counters ----
+    function runCounters(){
+      document.querySelectorAll('.ledger-num').forEach(el => {
+        const target = parseFloat(el.dataset.targetNum);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const duration = 1100;
+        const start = performance.now();
+        function tick(now){
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const val = target * eased;
+          el.textContent = decimals ? val.toFixed(decimals) : Math.round(val);
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = decimals ? target.toFixed(decimals) : target;
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    // ---- experience carousel data (placeholder images — swap with real photos later) ----
+    const EXP_DIR = "assets/experience/";
+    // pool of available photos to fill out each experience's documentation gallery
+    const pool = [
+      "cert-01-pasar-modal.jpg","cert-02-pom-sponsorship.jpg","cert-03-seminar-perempuan-berdaya.jpg",
+      "cert-04-sac-peserta.jpg","cert-05-seminar-syariah.png","cert-06-facts-perkap.jpg",
+      "exp-a1.jpg","exp-a2.jpg","exp-a3.jpg","exp-a4.jpg","exp-a5.jpg","exp-a6.jpg",
+      "exp-a7.jpg","exp-a8.jpg","exp-a9.jpg","exp-a10.jpg","exp-a11.jpg","exp-a12.jpg"
+    ];
+    function galleryFrom(startIdx, count){
+      const out = [];
+      for(let k = 0; k < count; k++){
+        const file = pool[(startIdx + k) % pool.length];
+        out.push({ src: EXP_DIR + file, caption: "Dokumentasi " + (k + 1) });
+      }
+      return out;
+    }
+
+    const experiences = [
+      {
+        name: "Bendahara Divisi 3 (Fungsio) — HIMA Akuntansi UNSIKA",
+        desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar.",
+        cover: EXP_DIR + "exp-a1.jpg",
+        gallery: galleryFrom(0, 5)
+      },
+      {
+        name: "Karang Taruna — Karangsatria RW 022",
+        desc: "2022 – Sekarang. Aktif berpartisipasi dalam perencanaan dan pelaksanaan program sosial serta kegiatan kemasyarakatan di lingkungan sekitar, termasuk mengelola kegiatan kepemudaan seperti bakti sosial, pelatihan keterampilan, dan perlombaan antarwarga. Turut membantu koordinasi antara pengurus dan warga untuk meningkatkan partisipasi pemuda dalam kegiatan desa, menjalin kerja sama dengan pihak eksternal seperti sponsor dan organisasi masyarakat untuk mendukung pendanaan kegiatan, serta berperan dalam mendokumentasikan dan mempublikasikan kegiatan melalui media sosial organisasi.",
+        cover: EXP_DIR + "exp-a2.jpg",
+        gallery: galleryFrom(3, 5)
+      },
+      {
+        name: "Panitia UNSIKA Student Sports Week — Divisi Sponsorship",
+        desc: "2024 · Universitas Singaperbangsa Karawang. Menyusun proposal sponsorship dan mengirimkannya ke berbagai perusahaan untuk mendukung pendanaan acara, melakukan negosiasi dan menjalin komunikasi dengan pihak sponsor agar seluruh kebutuhan acara terpenuhi, serta mendokumentasikan dana sponsorship yang diterima dan membantu menyusun laporan pertanggungjawaban keuangan untuk bendahara umum.",
+        cover: EXP_DIR + "cert-02-pom-sponsorship.jpg",
+        gallery: galleryFrom(6, 5)
+      },
+      {
+        name: "Panitia Seminar Nasional Pemberdayaan Perempuan — Divisi Acara",
+        desc: "2024 · Universitas Singaperbangsa Karawang. Bertanggung jawab menyiapkan rundown dan aspek teknis seminar nasional yang diikuti lebih dari 200 peserta, berkoordinasi dengan moderator, MC, dan pembicara agar acara berjalan lancar, serta mengelola simulasi teknis dan pengaturan waktu untuk meminimalkan keterlambatan selama acara berlangsung. Turut bertugas sebagai MC resmi pada Seminar Pemberdayaan Perempuan Nasional yang diselenggarakan oleh BEM UNSIKA.",
+        cover: EXP_DIR + "cert-03-seminar-perempuan-berdaya.jpg",
+        gallery: galleryFrom(9, 5)
+      },
+      {
+        name: "Panitia Accounting Celebration — Divisi Logistik",
+        desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab atas pengadaan dan pendistribusian perlengkapan yang dibutuhkan selama acara berlangsung, menyusun daftar kebutuhan logistik secara menyeluruh dan memastikan seluruh perlengkapan tersedia tepat waktu, serta bekerja sama dengan divisi acara untuk menjaga kelancaran teknis di lapangan.",
+        cover: EXP_DIR + "exp-a5.jpg",
+        gallery: galleryFrom(12, 5)
+      },
+      {
+        name: "Panitia FUSION Freshman Meet Up & Orientasi Jurusan — Divisi Acara",
+        desc: "2025 · HIMA Akuntansi UNSIKA. Menyusun rundown dan detail teknis acara FUSION sebagai sarana memperkenalkan jurusan kepada mahasiswa baru, berkoordinasi dengan MC, pembicara, dan panitia lainnya agar acara berjalan sesuai jadwal, serta turut membantu memandu jalannya acara pada hari pelaksanaan sehingga seluruh sesi dapat berlangsung dengan lancar.",
+        cover: EXP_DIR + "exp-a7.jpg",
+        gallery: galleryFrom(15, 5)
+      },
+      {
+        name: "Panitia Anniversary HIMA-AKSI — Divisi Humas",
+        desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab menyebarluaskan informasi seputar kegiatan Anniversary kepada pihak internal maupun eksternal organisasi, mengelola komunikasi dan koordinasi dengan peserta, panitia, serta pihak terkait melalui media sosial dan platform komunikasi lainnya. Berperan sebagai penghubung antara panitia inti dan peserta agar arus informasi tetap lancar sepanjang rangkaian kegiatan, sekaligus bertugas sebagai MC pada pembukaan dan penutupan perayaan Anniversary HIMA-AKSI.",
+        cover: EXP_DIR + "exp-a8.jpg",
+        gallery: galleryFrom(1, 5)
+      },
+      {
+        name: "Koordinator Divisi Sekretariat — Musyawarah Mahasiswa XV",
+        desc: "2025 · HIMA Akuntansi UNSIKA. Mengoordinasikan seluruh kegiatan administratif dan kesekretariatan selama pelaksanaan Musyawarah Mahasiswa XV, bertanggung jawab atas ketersediaan dokumen-dokumen penting seperti berkas, daftar hadir, siaran informasi, hingga caption untuk setiap unggahan atau pemberitahuan. Turut mengawasi dan membagi tugas kepada anggota divisi sekretariat agar seluruh kegiatan berjalan tertib dan efektif.",
+        cover: EXP_DIR + "exp-a9.jpg",
+        gallery: galleryFrom(4, 5)
+      },
+      {
+        name: "Panitia Seminar Syariah — Acting Treasurer",
+        desc: "2025 · Galeri Investasi Bursa Efek Indonesia UNSIKA. Bertanggung jawab mengelola dan mencatat keuangan Seminar Syariah \"Yuk Hijrah Finansial: Kenal dan Mulai Investasi Syariah\" secara transparan dan akuntabel, menyusun rancangan anggaran biaya (RAB) serta mengawasi arus pemasukan dan pengeluaran acara. Menyiapkan laporan keuangan akhir yang sistematis dan tepat waktu, serta berkoordinasi dengan ketua pelaksana dan divisi terkait untuk memastikan kelancaran pendanaan acara.",
+        cover: EXP_DIR + "cert-05-seminar-syariah.png",
+        gallery: galleryFrom(7, 5)
+      },
+      {
+        name: "Magang Departemen Keuangan (Divisi Akuntansi) — Perumda Tirta Bhagasasi Bekasi",
+        desc: "2026. Menjalani praktik kerja lapangan di Divisi Akuntansi dengan tugas utama meliputi entri data keuangan, pengarsipan dan pemindaian dokumen perusahaan, serta pengantaran dokumen antar-departemen. Pengalaman ini memperkuat pemahaman praktis mengenai alur kerja akuntansi sehari-hari di lingkungan perusahaan daerah, mulai dari pengelolaan dokumen hingga koordinasi lintas departemen.",
+        cover: EXP_DIR + "exp-a11.jpg",
+        gallery: galleryFrom(10, 5)
+      }
+    ];
+
+    let expIndex = 0;
+
+    const expStageWrap = document.getElementById('expStageWrap');
+    const expName = document.getElementById('expName');
+    const expDesc = document.getElementById('expDesc');
+    const expDots = document.getElementById('expDots');
+
+    function wrapIndex(i){
+      return (i + experiences.length) % experiences.length;
+    }
+
+    // shortest signed distance from `i` to `expIndex` on the circular list,
+    // e.g. with 6 items, an item 5 steps ahead is really just 1 step behind.
+    function deltaOf(i){
+      const n = experiences.length;
+      let d = i - expIndex;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      return d;
+    }
+
+    // ---- build one permanent cell per experience; only their position/scale/
+    // opacity change when navigating, so the whole thing glides as one move ----
+    const cells = experiences.map((exp, i) => {
+      const cell = document.createElement('button');
+      cell.className = 'exp-cell';
+      cell.setAttribute('aria-label', exp.name);
+
+      const img = document.createElement('img');
+      img.src = exp.cover;
+      img.alt = exp.name;
+      cell.appendChild(img);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'exp-side-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      cell.appendChild(arrow);
+
+      const overlay = document.createElement('div');
+      overlay.className = 'exp-overlay';
+      const docBtn = document.createElement('span');
+      docBtn.className = 'btn btn-primary exp-doc-btn';
+      docBtn.innerHTML = '<span>Lihat Dokumentasi Pengalaman</span>';
+      overlay.appendChild(docBtn);
+      cell.appendChild(overlay);
+
+      cell.addEventListener('click', () => {
+        const d = deltaOf(i);
+        if (d === 0) { openLightbox(); return; }
+        if (Math.abs(d) === 1) { expIndex = i; paintExperience(); }
+      });
+
+      expStageWrap.appendChild(cell);
+      return cell;
+    });
+
+    function paintExperience(){
+      const stageW = expStageWrap.getBoundingClientRect().width;
+      const step = Math.min(220, stageW * 0.28);
+
+      cells.forEach((cell, i) => {
+        const d = deltaOf(i);
+        const abs = Math.abs(d);
+        let scale, opacity, z, rotate, role, side = '';
+
+        if (d === 0){
+          scale = 1; opacity = 1; z = 5; rotate = 0; role = 'active';
+        } else if (abs === 1){
+          scale = .58; opacity = .55; z = 3; rotate = d > 0 ? 14 : -14; role = 'side';
+          side = d > 0 ? 'right' : 'left';
+        } else {
+          scale = .46; opacity = 0; z = 1; rotate = d > 0 ? 14 : -14; role = 'hidden';
+        }
+
+        const tx = d * step;
+        cell.style.transform = `translate(-50%,-50%) translateX(${tx}px) rotate(${rotate}deg) scale(${scale})`;
+        cell.style.opacity = opacity;
+        cell.style.zIndex = z;
+        cell.dataset.role = role;
+        if (side) cell.dataset.side = side; else delete cell.dataset.side;
+        cell.tabIndex = abs <= 1 ? 0 : -1;
+        cell.style.pointerEvents = abs <= 1 ? 'auto' : 'none';
+      });
+
+      const cur = experiences[expIndex];
+      if (expName.textContent !== cur.name || expDesc.textContent !== cur.desc){
+        expName.textContent = cur.name;
+        expDesc.textContent = cur.desc;
+
+        // restart the fade/rise animation every time the text actually changes
+        [expName, expDesc].forEach(el => {
+          el.classList.remove('exp-text-swap');
+          void el.offsetWidth; // force reflow so the animation can replay
+          el.classList.add('exp-text-swap');
+        });
+      }
+
+      expDots.querySelectorAll('.exp-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === expIndex);
+      });
+    }
+
+    experiences.forEach((exp, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'exp-dot';
+      dot.setAttribute('aria-label', exp.name);
+      dot.addEventListener('click', () => { expIndex = i; paintExperience(); });
+      expDots.appendChild(dot);
+    });
+
+    paintExperience();
+    window.addEventListener('resize', paintExperience);
+
+    // ---- explicit prev/next buttons, so it's obvious the stage can be navigated ----
+    const expPrevBtn = document.getElementById('expPrev');
+    const expNextBtn = document.getElementById('expNext');
+    expPrevBtn.addEventListener('click', () => { expIndex = wrapIndex(expIndex - 1); paintExperience(); });
+    expNextBtn.addEventListener('click', () => { expIndex = wrapIndex(expIndex + 1); paintExperience(); });
+
+    // ---- touch/drag swipe support on the stage itself ----
+    (function enableSwipe(){
+      let startX = 0, startY = 0, dragging = false;
+      const THRESHOLD = 40;
+
+      expStageWrap.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY; dragging = true;
+      }, { passive: true });
+
+      expStageWrap.addEventListener('touchend', (e) => {
+        if(!dragging) return;
+        dragging = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if(Math.abs(dx) > THRESHOLD && Math.abs(dx) > Math.abs(dy)){
+          expIndex = wrapIndex(expIndex + (dx < 0 ? 1 : -1));
+          paintExperience();
+        }
+      });
+    })();
+
+    // ---- experience documentation modal ----
+    const expModal = document.getElementById('expModal');
+    const expModalScroll = document.getElementById('expModalScroll');
+    const expModalTitle = document.getElementById('expModalTitle');
+    const expModalDesc = document.getElementById('expModalDesc');
+    const expModalGallery = document.getElementById('expModalGallery');
+    const expModalClose = document.getElementById('expModalClose');
+
+    function renderExpModal(){
+      const exp = experiences[expIndex];
+      expModalTitle.textContent = exp.name;
+      expModalDesc.textContent = exp.desc;
+      expModalGallery.innerHTML = '';
+      exp.gallery.forEach((item, i) => {
+        const figure = document.createElement('figure');
+        // every 3rd photo spans full width, echoing a case-study layout
+        if (i % 3 === 2) figure.className = 'full';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption;
+        img.loading = 'lazy';
+        figure.appendChild(img);
+        expModalGallery.appendChild(figure);
+      });
+    }
+
+    function openLightbox(){
+      renderExpModal();
+      expModalScroll.scrollTop = 0;
+      expModal.classList.add('open');
+      expModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeExpModal(){
+      expModal.classList.remove('open');
+      expModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    expModalClose.addEventListener('click', closeExpModal);
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && expModal.classList.contains('open')) closeExpModal();
+    });
+  </script>
+
+</body>
+</html>
