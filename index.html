@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aulia Zahrani Putri — Accounting Student</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -211,6 +212,7 @@
   .revealed .about-col-right > *{ animation: page-rise 1s cubic-bezier(.22,1,.36,1) forwards; }
   .about-col-left > *:nth-child(1){ animation-delay:.58s; }
   .about-col-left > *:nth-child(2){ animation-delay:.82s; }
+  .about-col-left > *:nth-child(3){ animation-delay:1.06s; }
   .about-col-right > *:nth-child(1){ animation-delay:.7s; }
   .about-col-right > *:nth-child(2){ animation-delay:.94s; }
   .about-col-right > *:nth-child(3){ animation-delay:1.18s; }
@@ -222,6 +224,7 @@
   .exp-enter > *:nth-child(3){ animation-delay:1.08s; }
   .exp-enter > *:nth-child(4){ animation-delay:1.26s; }
   .exp-enter > *:nth-child(5){ animation-delay:1.44s; }
+  .exp-enter > *:nth-child(6){ animation-delay:1.62s; }
   .exp-enter > .exp-stage-row{ transform:translateY(28px) scale(.94); }
   .revealed .exp-enter > .exp-stage-row{ animation: page-rise-scale 1.1s cubic-bezier(.22,1,.36,1) forwards; }
 
@@ -281,6 +284,15 @@
   .tagline{ font-size:1.08rem; line-height:1.7; color:var(--charcoal); max-width:46ch; margin-bottom:34px; }
 
   .cta-row{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:46px; }
+
+  /* small nav CTA row used on About / Experience pages; hidden on mobile per design */
+  .page-nav-row{ display:flex; gap:16px; flex-wrap:wrap; margin-top:28px; }
+  .page-nav-row .btn{ padding:13px 24px; }
+  @media (max-width:640px){ .page-nav-row{ display:none; } }
+
+  /* make the two nav buttons in the About card the same size */
+  .about-col-left .page-nav-row{ flex-wrap:nowrap; }
+  .about-col-left .page-nav-row .btn{ flex:1 1 0; justify-content:center; text-align:center; }
 
   .btn{
     position:relative; overflow:hidden;
@@ -421,8 +433,10 @@
   .contact-val{
     font-weight:600; color:var(--ink); text-align:left; transition:color .3s ease;
     flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word;
+    text-decoration:none; cursor:pointer;
   }
   .contact-row:hover .contact-val{ color:var(--deep-rose); }
+  a.contact-val:visited{ color:var(--ink); }
 
   .intro-text{ font-size:1.05rem; line-height:1.75; color:var(--charcoal); max-width:64ch; }
 
@@ -584,6 +598,10 @@
     .exp-nav-btn{ width:36px; height:36px; font-size:1.15rem; }
   }
 
+  @media (max-width:640px){
+    .exp-nav-btn{ display:none; }
+  }
+
   /* ================= EXPERIENCE DOCUMENTATION MODAL ================= */
   .exp-modal{
     position:fixed; inset:0; z-index:200;
@@ -703,7 +721,7 @@
                   <div class="ledger-label">Current GPA</div>
                 </div>
                 <div class="ledger-item">
-                  <div class="ledger-num" data-target-num="6">0</div>
+                  <div class="ledger-num" data-target-num="7">0</div>
                   <div class="ledger-label">Semester</div>
                 </div>
                 <div class="ledger-item">
@@ -722,7 +740,7 @@
               <div class="photo-frame">
                 <img src="assets/aulia-hero.jpg" alt="Portrait of Aulia Zahrani Putri">
               </div>
-              <div class="photo-tag">Treasurer <b>Div. 3</b> · HIMA Akuntansi</div>
+              <div class="photo-tag">Akuntan - <b>Aulia Zahrani Putri</b></div>
             </div>
           </div>
         </div>
@@ -749,32 +767,37 @@
                   <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
                   </span>
-                  <span class="contact-val">auliazahranip86@gmail.com</span>
+                  <a class="contact-val" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=auliazahranip86@gmail.com" target="_blank" rel="noopener">auliazahranip86@gmail.com</a>
                 </div>
                 <div class="contact-row">
                   <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
                   </span>
-                  <span class="contact-val">@aulyaazhrnpr</span>
+                  <a class="contact-val" href="https://www.instagram.com/aulyaazhrnpr?igsi=NHZtZHBmaWxyaW4y&amp;utm_source=qr" target="_blank" rel="noopener">@aulyaazhrnpr</a>
                 </div>
                 <div class="contact-row">
                   <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
                   </span>
-                  <span class="contact-val">Aulia Zahrani Putri</span>
+                  <a class="contact-val" href="https://www.linkedin.com/in/aulia-zahrani-putri-41a349247/" target="_blank" rel="noopener">Aulia Zahrani Putri</a>
                 </div>
                 <div class="contact-row">
                   <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   </span>
-                  <span class="contact-val">Tambun Utara, Bekasi</span>
+                  <a class="contact-val" href="https://www.google.com/maps/search/?api=1&amp;query=Tambun+Utara%2C+Bekasi" target="_blank" rel="noopener">Tambun Utara, Bekasi</a>
                 </div>
+              </div>
+
+              <div class="page-nav-row">
+                <a class="btn btn-ghost" href="#home" data-target="home">Home</a>
+                <a class="btn btn-primary" href="#experience" data-target="experience"><span>View My Experience</span></a>
               </div>
             </div>
 
             <div class="about-col-right">
               <p class="intro-text area-intro">
-                I'm an Accounting student at Universitas Singaperbangsa Karawang, currently in my 6th semester.
+                I'm an Accounting student at Universitas Singaperbangsa Karawang, currently in my 7th semester.
                 I'm comfortable working in teams, detail-oriented, and manage my time well — skills sharpened through
                 years of organizational and committee experience. I learn quickly and enjoy contributing to programs
                 that make a real difference for the people around them.
@@ -867,6 +890,11 @@
             <p class="exp-desc" id="expDesc"></p>
 
             <div class="exp-dots" id="expDots"></div>
+
+            <div class="page-nav-row">
+              <a class="btn btn-ghost" href="#home" data-target="home">Home</a>
+              <a class="btn btn-primary" href="#about" data-target="about"><span>Get to Know Me</span></a>
+            </div>
           </div>
         </div>
       </section>
@@ -988,85 +1016,75 @@
       });
     }
 
-    // ---- experience carousel data — real photos only (certificates + personal photos) ----
+    // ---- experience carousel data — real photos only (personal event photos + certificates) ----
     const EXP_DIR = "assets/experience/";
     const ROOT_DIR = "assets/";
-    // pool of available REAL photos to fill out each experience's documentation gallery
-    // (no generic/unrelated stock photos — only certificates and Aulia's own photos)
-    const pool = [
-      "cert-01-pasar-modal.jpg","cert-02-pom-sponsorship.jpg","cert-03-seminar-perempuan-berdaya.jpg",
-      "cert-04-sac-peserta.jpg","cert-05-seminar-syariah.png","cert-06-facts-perkap.jpg",
-      "../aulia-hero.jpg","../aulia-about.jpg"
-    ];
-    function galleryFrom(startIdx, count){
-      const out = [];
-      for(let k = 0; k < count; k++){
-        const file = pool[(startIdx + k) % pool.length];
-        out.push({ src: EXP_DIR + file, caption: "Dokumentasi " + (k + 1) });
-      }
-      return out;
+    // helper: build a gallery array of {src, caption} from a plain filename list,
+    // used so the modal documentation view can mix personal photos with a certificate.
+    function gallery(files){
+      return files.map((file, i) => ({ src: EXP_DIR + file, caption: "Dokumentasi " + (i + 1) }));
     }
 
     const experiences = [
       {
         name: "Bendahara Divisi 3 (Fungsio) — HIMA Akuntansi UNSIKA",
         desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar.",
-        cover: EXP_DIR + "cert-01-pasar-modal.jpg",
-        gallery: galleryFrom(0, 5)
+        cover: EXP_DIR + "bendahara-1.jpg",
+        gallery: gallery(["bendahara-1.jpg","bendahara-2.jpg","bendahara-3.jpg","bendahara-4.jpg"])
       },
       {
         name: "Karang Taruna — Karangsatria RW 022",
         desc: "2022 – Sekarang. Aktif berpartisipasi dalam perencanaan dan pelaksanaan program sosial serta kegiatan kemasyarakatan di lingkungan sekitar, termasuk mengelola kegiatan kepemudaan seperti bakti sosial, pelatihan keterampilan, dan perlombaan antarwarga. Turut membantu koordinasi antara pengurus dan warga untuk meningkatkan partisipasi pemuda dalam kegiatan desa, menjalin kerja sama dengan pihak eksternal seperti sponsor dan organisasi masyarakat untuk mendukung pendanaan kegiatan, serta berperan dalam mendokumentasikan dan mempublikasikan kegiatan melalui media sosial organisasi.",
-        cover: EXP_DIR + "cert-02-pom-sponsorship.jpg",
-        gallery: galleryFrom(1, 5)
+        cover: EXP_DIR + "karangtaruna-1.jpg",
+        gallery: gallery(["karangtaruna-1.jpg","karangtaruna-2.jpg","karangtaruna-3.jpg"])
       },
       {
         name: "Panitia UNSIKA Student Sports Week — Divisi Sponsorship",
         desc: "2024 · Universitas Singaperbangsa Karawang. Menyusun proposal sponsorship dan mengirimkannya ke berbagai perusahaan untuk mendukung pendanaan acara, melakukan negosiasi dan menjalin komunikasi dengan pihak sponsor agar seluruh kebutuhan acara terpenuhi, serta mendokumentasikan dana sponsorship yang diterima dan membantu menyusun laporan pertanggungjawaban keuangan untuk bendahara umum.",
-        cover: EXP_DIR + "cert-02-pom-sponsorship.jpg",
-        gallery: galleryFrom(2, 5)
+        cover: EXP_DIR + "sportsweek-1.jpg",
+        gallery: gallery(["sportsweek-1.jpg","sportsweek-2.jpg","sportsweek-3.jpg","cert-02-pom-sponsorship.jpg"])
       },
       {
         name: "Panitia Seminar Nasional Pemberdayaan Perempuan — Divisi Acara",
         desc: "2024 · Universitas Singaperbangsa Karawang. Bertanggung jawab menyiapkan rundown dan aspek teknis seminar nasional yang diikuti lebih dari 200 peserta, berkoordinasi dengan moderator, MC, dan pembicara agar acara berjalan lancar, serta mengelola simulasi teknis dan pengaturan waktu untuk meminimalkan keterlambatan selama acara berlangsung. Turut bertugas sebagai MC resmi pada Seminar Pemberdayaan Perempuan Nasional yang diselenggarakan oleh BEM UNSIKA.",
-        cover: EXP_DIR + "cert-03-seminar-perempuan-berdaya.jpg",
-        gallery: galleryFrom(3, 5)
+        cover: EXP_DIR + "seminarperempuan-1.jpg",
+        gallery: gallery(["seminarperempuan-1.jpg","seminarperempuan-2.jpg","cert-03-seminar-perempuan-berdaya.jpg"])
       },
       {
         name: "Panitia Accounting Celebration — Divisi Logistik",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab atas pengadaan dan pendistribusian perlengkapan yang dibutuhkan selama acara berlangsung, menyusun daftar kebutuhan logistik secara menyeluruh dan memastikan seluruh perlengkapan tersedia tepat waktu, serta bekerja sama dengan divisi acara untuk menjaga kelancaran teknis di lapangan.",
-        cover: EXP_DIR + "cert-04-sac-peserta.jpg",
-        gallery: galleryFrom(4, 5)
+        cover: EXP_DIR + "accountingcelebration-1.jpg",
+        gallery: gallery(["accountingcelebration-1.jpg","accountingcelebration-2.jpg","accountingcelebration-3.jpg","cert-04-sac-peserta.jpg"])
       },
       {
         name: "Panitia FUSION Freshman Meet Up & Orientasi Jurusan — Divisi Acara",
         desc: "2025 · HIMA Akuntansi UNSIKA. Menyusun rundown dan detail teknis acara FUSION sebagai sarana memperkenalkan jurusan kepada mahasiswa baru, berkoordinasi dengan MC, pembicara, dan panitia lainnya agar acara berjalan sesuai jadwal, serta turut membantu memandu jalannya acara pada hari pelaksanaan sehingga seluruh sesi dapat berlangsung dengan lancar.",
-        cover: EXP_DIR + "cert-05-seminar-syariah.png",
-        gallery: galleryFrom(5, 5)
+        cover: EXP_DIR + "fusion-1.jpg",
+        gallery: gallery(["fusion-1.jpg","fusion-2.jpg"])
       },
       {
         name: "Panitia Anniversary HIMA-AKSI — Divisi Humas",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab menyebarluaskan informasi seputar kegiatan Anniversary kepada pihak internal maupun eksternal organisasi, mengelola komunikasi dan koordinasi dengan peserta, panitia, serta pihak terkait melalui media sosial dan platform komunikasi lainnya. Berperan sebagai penghubung antara panitia inti dan peserta agar arus informasi tetap lancar sepanjang rangkaian kegiatan, sekaligus bertugas sebagai MC pada pembukaan dan penutupan perayaan Anniversary HIMA-AKSI.",
-        cover: EXP_DIR + "cert-06-facts-perkap.jpg",
-        gallery: galleryFrom(6, 5)
+        cover: EXP_DIR + "anniversary-1.jpg",
+        gallery: gallery(["anniversary-1.jpg","anniversary-2.jpg","anniversary-3.jpg","anniversary-4.jpg","cert-06-facts-perkap.jpg"])
       },
       {
         name: "Koordinator Divisi Sekretariat — Musyawarah Mahasiswa XV",
         desc: "2025 · HIMA Akuntansi UNSIKA. Mengoordinasikan seluruh kegiatan administratif dan kesekretariatan selama pelaksanaan Musyawarah Mahasiswa XV, bertanggung jawab atas ketersediaan dokumen-dokumen penting seperti berkas, daftar hadir, siaran informasi, hingga caption untuk setiap unggahan atau pemberitahuan. Turut mengawasi dan membagi tugas kepada anggota divisi sekretariat agar seluruh kegiatan berjalan tertib dan efektif.",
-        cover: EXP_DIR + "cert-01-pasar-modal.jpg",
-        gallery: galleryFrom(7, 5)
+        cover: EXP_DIR + "sekretariat-1.jpg",
+        gallery: gallery(["sekretariat-1.jpg","sekretariat-2.jpg","sekretariat-3.jpg","cert-01-pasar-modal.jpg"])
       },
       {
         name: "Panitia Seminar Syariah — Acting Treasurer",
         desc: "2025 · Galeri Investasi Bursa Efek Indonesia UNSIKA. Bertanggung jawab mengelola dan mencatat keuangan Seminar Syariah \"Yuk Hijrah Finansial: Kenal dan Mulai Investasi Syariah\" secara transparan dan akuntabel, menyusun rancangan anggaran biaya (RAB) serta mengawasi arus pemasukan dan pengeluaran acara. Menyiapkan laporan keuangan akhir yang sistematis dan tepat waktu, serta berkoordinasi dengan ketua pelaksana dan divisi terkait untuk memastikan kelancaran pendanaan acara.",
-        cover: EXP_DIR + "cert-05-seminar-syariah.png",
-        gallery: galleryFrom(0, 5)
+        cover: EXP_DIR + "syariah-1.jpg",
+        gallery: gallery(["syariah-1.jpg","syariah-2.jpg","cert-05-seminar-syariah.png"])
       },
       {
         name: "Magang Departemen Keuangan (Divisi Akuntansi) — Perumda Tirta Bhagasasi Bekasi",
         desc: "2026. Menjalani praktik kerja lapangan di Divisi Akuntansi dengan tugas utama meliputi entri data keuangan, pengarsipan dan pemindaian dokumen perusahaan, serta pengantaran dokumen antar-departemen. Pengalaman ini memperkuat pemahaman praktis mengenai alur kerja akuntansi sehari-hari di lingkungan perusahaan daerah, mulai dari pengelolaan dokumen hingga koordinasi lintas departemen.",
-        cover: ROOT_DIR + "aulia-about.jpg",
-        gallery: galleryFrom(2, 5)
+        cover: EXP_DIR + "magang-1.jpg",
+        gallery: gallery(["magang-1.jpg","magang-2.jpg"])
       }
     ];
 
