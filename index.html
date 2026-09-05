@@ -650,10 +650,16 @@
   .exp-modal-gallery img{ display:block; width:100%; height:100%; object-fit:cover; aspect-ratio:3/2; }
   .exp-modal-gallery figure.full{ grid-column:1 / -1; }
   .exp-modal-gallery figure.full img{ aspect-ratio:16/9; max-height:560px; }
+  /* certificates: always shown whole, never cropped */
+  .exp-modal-gallery figure.cert-doc{ background:#fff; }
+  .exp-modal-gallery figure.cert-doc img{
+    aspect-ratio:auto; height:auto; max-height:640px; object-fit:contain; background:#fff;
+  }
   @media (max-width:700px){
     .exp-modal-scroll{ padding:80px 6vw 80px; }
     .exp-modal-gallery{ grid-template-columns:1fr; gap:16px; margin-top:36px; }
     .exp-modal-gallery figure.full img{ max-height:340px; }
+    .exp-modal-gallery figure.cert-doc img{ max-height:280px; }
     .exp-modal-close{ top:16px; right:16px; width:38px; height:38px; font-size:1.3rem; }
   }
 
@@ -1022,15 +1028,19 @@
     // helper: build a gallery array of {src, caption} from a plain filename list,
     // used so the modal documentation view can mix personal photos with a certificate.
     function gallery(files){
-      return files.map((file, i) => ({ src: EXP_DIR + file, caption: "Dokumentasi " + (i + 1) }));
+      return files.map((file, i) => ({
+        src: EXP_DIR + file,
+        caption: file.startsWith("cert-") ? "Sertifikat" : "Dokumentasi " + (i + 1),
+        isCert: file.startsWith("cert-")
+      }));
     }
 
     const experiences = [
       {
         name: "Bendahara Divisi 3 (Fungsio) — HIMA Akuntansi UNSIKA",
-        desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar.",
+        desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar. Dalam kepengurusan ini juga turut menjadi panitia pada berbagai kegiatan HIMA-AKSI, di antaranya Aksi Berdaya Bersama \"Financial Insight and Bridging Generations\", Uji Kompetensi CATALYST, dan International Seminar \"Green Accounting for Sustainable Futures\" (SPARK).",
         cover: EXP_DIR + "bendahara-1.jpg",
-        gallery: gallery(["bendahara-1.jpg","bendahara-2.jpg","bendahara-3.jpg","bendahara-4.jpg"])
+        gallery: gallery(["bendahara-1.jpg","bendahara-2.jpg","bendahara-3.jpg","bendahara-4.jpg","cert-07-bendahara-pengurus.jpg","cert-09-aksi-berdaya.jpg","cert-10-catalyst.jpg","cert-11-spark-green-accounting.jpg"])
       },
       {
         name: "Karang Taruna — Karangsatria RW 022",
@@ -1084,7 +1094,7 @@
         name: "Magang Departemen Keuangan (Divisi Akuntansi) — Perumda Tirta Bhagasasi Bekasi",
         desc: "2026. Menjalani praktik kerja lapangan di Divisi Akuntansi dengan tugas utama meliputi entri data keuangan, pengarsipan dan pemindaian dokumen perusahaan, serta pengantaran dokumen antar-departemen. Pengalaman ini memperkuat pemahaman praktis mengenai alur kerja akuntansi sehari-hari di lingkungan perusahaan daerah, mulai dari pengelolaan dokumen hingga koordinasi lintas departemen.",
         cover: EXP_DIR + "magang-1.jpg",
-        gallery: gallery(["magang-1.jpg","magang-2.jpg"])
+        gallery: gallery(["magang-1.jpg","magang-2.jpg","cert-08-magang-tirta.jpg"])
       }
     ];
 
@@ -1246,8 +1256,10 @@
       expModalGallery.innerHTML = '';
       exp.gallery.forEach((item, i) => {
         const figure = document.createElement('figure');
-        // every 3rd photo spans full width, echoing a case-study layout
-        if (i % 3 === 2) figure.className = 'full';
+        // certificates always span full width and show uncropped (contain);
+        // otherwise every 3rd personal photo spans full width for a case-study layout
+        if (item.isCert) figure.className = 'full cert-doc';
+        else if (i % 3 === 2) figure.className = 'full';
         const img = document.createElement('img');
         img.src = item.src;
         img.alt = item.caption;
