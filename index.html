@@ -311,6 +311,9 @@
   .btn-primary:hover::before{ transform:translateX(0); }
   .btn-ghost{ border:1px solid var(--charcoal); color:var(--ink); background:transparent; }
   .btn-ghost:hover{ border-color:var(--deep-rose); color:var(--deep-rose); box-shadow: inset 0 0 0 1px var(--deep-rose); }
+  .btn-download-cv{ width:100%; justify-content:center; margin-top:16px; }
+  .btn-download-cv span{ display:inline-flex; align-items:center; gap:9px; }
+  .btn-download-cv svg{ width:17px; height:17px; flex-shrink:0; }
 
   /* ---------- ledger stat strip ---------- */
   .ledger{
@@ -795,6 +798,13 @@
                 </div>
               </div>
 
+              <a class="btn btn-primary btn-download-cv" href="assets/CV_Aulia_Zahrani_Putri.pdf" download="CV_Aulia_Zahrani_Putri.pdf">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  Download CV
+                </span>
+              </a>
+
               <div class="page-nav-row">
                 <a class="btn btn-ghost" href="#home" data-target="home">Home</a>
                 <a class="btn btn-primary" href="#experience" data-target="experience"><span>View My Experience</span></a>
@@ -1040,7 +1050,7 @@
         name: "Bendahara Divisi 3 (Fungsio) — HIMA Akuntansi UNSIKA",
         desc: "2025 – Sekarang. Mengelola pencatatan dan pelaporan keuangan untuk setiap kegiatan divisi, menyusun anggaran kegiatan dan mengawasi realisasi dana agar rapi dan akurat, serta bertanggung jawab menghimpun dana dari sponsorship dan donasi sekaligus menyusun laporan pertanggungjawabannya kepada bendahara umum dan koordinator lapangan. Selain itu, secara sistematis mengarsipkan bukti transaksi untuk memudahkan audit internal organisasi, dan turut dilibatkan dalam perencanaan kegiatan pengabdian masyarakat agar tetap sesuai anggaran dan memberi dampak nyata bagi masyarakat sekitar. Dalam kepengurusan ini juga turut menjadi panitia pada berbagai kegiatan HIMA-AKSI, di antaranya Aksi Berdaya Bersama \"Financial Insight and Bridging Generations\", Uji Kompetensi CATALYST, dan International Seminar \"Green Accounting for Sustainable Futures\" (SPARK).",
         cover: EXP_DIR + "bendahara-1.jpg",
-        gallery: gallery(["bendahara-1.jpg","bendahara-2.jpg","bendahara-3.jpg","bendahara-4.jpg","cert-07-bendahara-pengurus.jpg","cert-09-aksi-berdaya.jpg","cert-10-catalyst.jpg","cert-11-spark-green-accounting.jpg"])
+        gallery: gallery(["bendahara-1.jpg","bendahara-2.jpg","bendahara-3.jpg","bendahara-4.jpg","cert-07-bendahara-pengurus.jpg"])
       },
       {
         name: "Karang Taruna — Karangsatria RW 022",
@@ -1064,7 +1074,7 @@
         name: "Panitia Accounting Celebration — Divisi Logistik",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab atas pengadaan dan pendistribusian perlengkapan yang dibutuhkan selama acara berlangsung, menyusun daftar kebutuhan logistik secara menyeluruh dan memastikan seluruh perlengkapan tersedia tepat waktu, serta bekerja sama dengan divisi acara untuk menjaga kelancaran teknis di lapangan.",
         cover: EXP_DIR + "accountingcelebration-1.jpg",
-        gallery: gallery(["accountingcelebration-1.jpg","accountingcelebration-2.jpg","accountingcelebration-3.jpg","cert-04-sac-peserta.jpg"])
+        gallery: gallery(["accountingcelebration-1.jpg","accountingcelebration-2.jpg","accountingcelebration-3.jpg","cert-04-sac-peserta.jpg","cert-06-facts-perkap.jpg"])
       },
       {
         name: "Panitia FUSION Freshman Meet Up & Orientasi Jurusan — Divisi Acara",
@@ -1076,13 +1086,13 @@
         name: "Panitia Anniversary HIMA-AKSI — Divisi Humas",
         desc: "2025 · HIMA Akuntansi UNSIKA. Bertanggung jawab menyebarluaskan informasi seputar kegiatan Anniversary kepada pihak internal maupun eksternal organisasi, mengelola komunikasi dan koordinasi dengan peserta, panitia, serta pihak terkait melalui media sosial dan platform komunikasi lainnya. Berperan sebagai penghubung antara panitia inti dan peserta agar arus informasi tetap lancar sepanjang rangkaian kegiatan, sekaligus bertugas sebagai MC pada pembukaan dan penutupan perayaan Anniversary HIMA-AKSI.",
         cover: EXP_DIR + "anniversary-1.jpg",
-        gallery: gallery(["anniversary-1.jpg","anniversary-2.jpg","anniversary-3.jpg","anniversary-4.jpg","cert-06-facts-perkap.jpg"])
+        gallery: gallery(["anniversary-1.jpg","anniversary-2.jpg","anniversary-3.jpg","anniversary-4.jpg"])
       },
       {
         name: "Koordinator Divisi Sekretariat — Musyawarah Mahasiswa XV",
         desc: "2025 · HIMA Akuntansi UNSIKA. Mengoordinasikan seluruh kegiatan administratif dan kesekretariatan selama pelaksanaan Musyawarah Mahasiswa XV, bertanggung jawab atas ketersediaan dokumen-dokumen penting seperti berkas, daftar hadir, siaran informasi, hingga caption untuk setiap unggahan atau pemberitahuan. Turut mengawasi dan membagi tugas kepada anggota divisi sekretariat agar seluruh kegiatan berjalan tertib dan efektif.",
         cover: EXP_DIR + "sekretariat-1.jpg",
-        gallery: gallery(["sekretariat-1.jpg","sekretariat-2.jpg","sekretariat-3.jpg","cert-01-pasar-modal.jpg"])
+        gallery: gallery(["sekretariat-1.jpg","sekretariat-2.jpg","sekretariat-3.jpg","cert-12-musma-sekretariat.png"])
       },
       {
         name: "Panitia Seminar Syariah — Acting Treasurer",
@@ -1094,7 +1104,7 @@
         name: "Magang Departemen Keuangan (Divisi Akuntansi) — Perumda Tirta Bhagasasi Bekasi",
         desc: "2026. Menjalani praktik kerja lapangan di Divisi Akuntansi dengan tugas utama meliputi entri data keuangan, pengarsipan dan pemindaian dokumen perusahaan, serta pengantaran dokumen antar-departemen. Pengalaman ini memperkuat pemahaman praktis mengenai alur kerja akuntansi sehari-hari di lingkungan perusahaan daerah, mulai dari pengelolaan dokumen hingga koordinasi lintas departemen.",
         cover: EXP_DIR + "magang-1.jpg",
-        gallery: gallery(["magang-1.jpg","magang-2.jpg","cert-08-magang-tirta.jpg"])
+        gallery: gallery(["magang-1.jpg","cert-08-magang-tirta.jpg"])
       }
     ];
 
